@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  # ==========================================
+  # 1. 支持向量检索的 PostgreSQL 数据库服务
+  # ==========================================
+  ai_customer_service_db:
+    container_name: ai_customer_service_db
+    image: pgvector/pgvector:pg16
+    restart: always
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=123456
+      - POSTGRES_DB=my-postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - D:/docker_sql/pgdata_vector:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 2G
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    networks:
+      - ai-network
+
+  # ==========================================
+  # 2. Python 核心开发与运行容器
+  # ==========================================
+  python-dev:
+    container_name: python-dev
+    image: python:3.12-slim
+    working_dir: /app
+    command: tail -f /dev/null
+    ports:
+      - "8000:8000"
+      - "8501:8501"
+      - "8502:8502"
+    volumes:
+      - D:/docker_python:/app
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    networks:
+      - ai-network
+    depends_on:
+      - ai_customer_service_db
+
+# ==========================================
+# 3. 声明同一自定义网络（顶级 key）
+# ==========================================
+networks:
+  ai-network:
+    name: ai-network
+    driver: bridge
