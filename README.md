@@ -1,4 +1,4 @@
-# AI Customer Service Robot
+# 基于Auto Gen 的智能导诊台
 
 基于 AutoGen Core、FastAPI、Streamlit、PostgreSQL/pgvector 的医院智能导诊与挂号项目。
 
